@@ -1,14 +1,19 @@
 <script setup>
 import { ref } from 'vue'
 
-const imageUrl = ref('')
+const inputUrl = ref('')
+const displayUrl = ref('')
 const isLoading = ref(false)
 const error = ref('')
 
 const testImage = () => {
-  if (!imageUrl.value) return
-  isLoading.value = true
+  if (!inputUrl.value.trim()) return
   error.value = ''
+  isLoading.value = true
+  displayUrl.value = ''
+  setTimeout(() => {
+    displayUrl.value = inputUrl.value.trim()
+  }, 0)
 }
 
 const handleImageLoad = () => {
@@ -34,12 +39,12 @@ const presetUrls = [
 
     <div class="input-group">
       <input
-        v-model="imageUrl"
+        v-model="inputUrl"
         type="text"
         placeholder="输入 OSS 图片 URL..."
         @keyup.enter="testImage"
       />
-      <button @click="testImage" :disabled="!imageUrl || isLoading">
+      <button @click="testImage" :disabled="!inputUrl || isLoading">
         {{ isLoading ? '加载中...' : '测试图片' }}
       </button>
     </div>
@@ -49,7 +54,7 @@ const presetUrls = [
       <button
         v-for="item in presetUrls"
         :key="item.name"
-        @click="imageUrl = item.url; testImage()"
+        @click="inputUrl = item.url; testImage()"
         class="preset-btn"
       >
         {{ item.name }}
@@ -58,12 +63,12 @@ const presetUrls = [
 
     <div v-if="error" class="error">{{ error }}</div>
 
-    <div v-if="imageUrl" class="image-preview">
+    <div v-if="displayUrl" class="image-preview">
       <h3>图片预览：</h3>
       <div class="image-container">
-        <img :src="imageUrl" alt="OSS 图片" @load="handleImageLoad" @error="handleImageError" />
+        <img :src="displayUrl" alt="OSS 图片" @load="handleImageLoad" @error="handleImageError" />
       </div>
-      <p class="url-display">{{ imageUrl }}</p>
+      <p class="url-display">{{ displayUrl }}</p>
     </div>
   </div>
 </template>
